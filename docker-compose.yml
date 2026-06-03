@@ -1,0 +1,54 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678
+      - N8N_RUNNERS_ENABLED=true
+      - GENERIC_TIMEZONE=Asia/Jakarta
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./files:/files
+    depends_on:
+      - docx-extractor
+      - mermaid-renderer
+    networks:
+      - n8n-net
+
+  docx-extractor:
+    image: python:3.11-slim
+    container_name: docx-extractor
+    restart: unless-stopped
+    working_dir: /app
+    command: >
+      bash -c "pip install flask python-docx -q && python server.py"
+    volumes:
+      - ./docx-extractor:/app
+    networks:
+      - n8n-net
+
+  mermaid-renderer:
+    build:
+      context: ./mermaid-renderer
+      dockerfile: Dockerfile
+    container_name: mermaid-renderer
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./files:/data
+    networks:
+      - n8n-net
+
+volumes:
+  n8n_data:
+
+networks:
+  n8n-net:
+    driver: bridge
