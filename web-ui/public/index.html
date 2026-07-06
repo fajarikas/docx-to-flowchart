@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOCX to Flowchart Generator</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-decorations">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <h1>Word Document to Flowchart</h1>
+      <p class="subtitle">Convert your SOPs and process documents into beautiful, clean flowchart diagrams using Gemini & n8n</p>
+    </header>
+
+    <main class="main-content">
+      <!-- Upload Card -->
+      <section class="card upload-card" id="upload-card">
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-zone-content">
+            <div class="upload-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Drag & Drop your document here</h3>
+            <p>Supports only <strong>.docx</strong> files</p>
+            <span class="btn-browse">Browse Files</span>
+            <input type="file" id="file-input" accept=".docx" style="display: none;">
+          </div>
+        </div>
+        <div class="selected-file-info" id="file-info" style="display: none;">
+          <span class="file-name" id="selected-file-name">document.docx</span>
+          <button class="btn-remove" id="btn-remove-file" title="Remove file">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <button class="btn-generate disabled" id="btn-generate">Generate Flowchart</button>
+      </section>
+
+      <!-- Processing/Loading Card -->
+      <section class="card loading-card" id="loading-card" style="display: none;">
+        <div class="spinner-container">
+          <div class="spinner"></div>
+        </div>
+        <h2>Processing Document</h2>
+        <p class="loading-subtitle">This might take a minute as Gemini analyzes your document content...</p>
+        
+        <div class="progress-steps">
+          <div class="step active" id="step-1">
+            <span class="step-num">1</span>
+            <span class="step-text">Uploading & extracting text...</span>
+          </div>
+          <div class="step" id="step-2">
+            <span class="step-num">2</span>
+            <span class="step-text">Analyzing with Gemini & generating Mermaid...</span>
+          </div>
+          <div class="step" id="step-3">
+            <span class="step-num">3</span>
+            <span class="step-text">Rendering flowchart image...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Card -->
+      <section class="card result-card" id="result-card" style="display: none;">
+        <div class="result-header">
+          <h2>Flowchart Generated!</h2>
+          <div class="action-buttons">
+            <a href="#" class="btn-action btn-download" id="download-svg" download="flowchart.svg">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download SVG
+            </a>
+            <a href="#" class="btn-action btn-download" id="download-png" download="flowchart.png">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download PNG
+            </a>
+            <button class="btn-action btn-secondary" id="btn-reset">Convert Another</button>
+          </div>
+        </div>
+
+        <div class="flowchart-viewer">
+          <div class="viewer-toolbar">
+            <button class="btn-zoom" id="btn-zoom-in" title="Zoom In">+</button>
+            <button class="btn-zoom" id="btn-zoom-out" title="Zoom Out">-</button>
+            <button class="btn-zoom" id="btn-zoom-reset" title="Reset Zoom">Reset</button>
+          </div>
+          <div class="viewer-body">
+            <div class="flowchart-pan-container" id="pan-container">
+              <!-- SVG will be injected here -->
+              <div id="svg-container"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error Card -->
+      <section class="card error-card" id="error-card" style="display: none;">
+        <div class="error-icon">⚠️</div>
+        <h2>Oops! Something went wrong</h2>
+        <p class="error-message" id="error-text">An unknown error occurred while processing the document.</p>
+        <button class="btn-generate" id="btn-error-retry">Try Again</button>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Make sure the n8n workflow is active at <a href="http://localhost:5678" target="_blank">http://localhost:5678</a></p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
