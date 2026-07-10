@@ -1,0 +1,26 @@
+flowchart TD
+ A[Mulai Gitflow] --> B{Pilih Alur Kerja};
+ B -- Pengembangan Fitur --> C[Perbarui Dev Lokal];
+ C --> D[Buat Cabang Feature];
+ D --> E[Kerja Kode & Komit];
+ E --> F[Push Feature Remote];
+ F --> G[Ajukan PR ke Dev];
+ G --> H{PR Disetujui?};
+ H -- Ya --> I[Gabung Feature ke Dev];
+ H -- Tidak --> E;
+ B -- Siklus Rilis --> J{Dev Siap Rilis?};
+ J -- Ya --> K[Buat Cabang Release];
+ K --> L[Deploy ke Staging/UAT];
+ L --> M{Bug Ditemukan?};
+ M -- Ya --> N[Perbaiki di Release];
+ N --> L;
+ M -- Tidak --> O[Lulus Uji QA];
+ O --> P[Gabung Release ke Main & Tag];
+ P --> Q[Gabung Release ke Dev];
+ B -- Penanganan Hotfix --> R[Buat Cabang Hotfix dari Main];
+ R --> S[Perbaikan Bug & Uji];
+ S --> T[Gabung Hotfix ke Main & Tag Patch];
+ T --> U[Gabung Hotfix ke Dev];
+ I --> V[Selesai];
+ Q --> V;
+ U --> V;

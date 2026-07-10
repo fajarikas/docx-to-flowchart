@@ -1,0 +1,32 @@
+flowchart TD
+ A[Mulai]
+ A --> B{Jenis Pengerjaan?}
+ B -- Fitur Baru --> C[Update Development Lokal]
+ C --> D[Buat Branch Feature]
+ D --> E[Koding Komit Lokal]
+ E --> F[Push Feature ke Remote]
+ F --> G[Ajukan PR ke Development]
+ G --> H{PR Disetujui?}
+ H -- Tidak --> G
+ H -- Ya --> I[Gabungkan Feature ke Development]
+ I --> J[Hapus Branch Feature]
+ J --> Selesai
+ B -- Siklus Rilis --> K[Development Siap Rilis]
+ K --> L[Buat Branch Release]
+ L --> M[Deploy ke Staging UAT]
+ M --> N{Uji QA Lulus?}
+ N -- Tidak --> O[Perbaiki Bug di Release]
+ O --> M
+ N -- Ya --> P[Gabungkan Release ke Main via PR]
+ P --> Q[Buat Tag Versi]
+ Q --> R[Gabungkan Release ke Development]
+ R --> S[Hapus Branch Release]
+ S --> Selesai
+ B -- Hotfix --> T[Buat Branch Hotfix dari Main]
+ T --> U[Perbaiki Bug Kritis]
+ U --> V[Gabungkan Hotfix ke Main]
+ V --> W[Buat Tag Versi Patch]
+ W --> X[Gabungkan Hotfix ke Development]
+ X --> Y[Hapus Branch Hotfix]
+ Y --> Selesai
+ Selesai[Selesai Proses]

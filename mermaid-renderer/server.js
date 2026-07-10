@@ -17,10 +17,12 @@ app.post("/render", (req, res) => {
   const configPath = `/tmp/${id}-puppeteer.json`;
   const pngPath = `/data/output/${id}.png`;
   const svgPath = `/data/output/${id}.svg`;
+  const mmdPath = `/data/output/${id}.mmd`;
 
   try {
     fs.mkdirSync("/data/output", { recursive: true });
     fs.writeFileSync(inputPath, mermaid);
+    fs.writeFileSync(mmdPath, mermaid);
 
     fs.writeFileSync(
       configPath,
@@ -50,6 +52,7 @@ app.post("/render", (req, res) => {
       status: "success",
       png: pngPath,
       svg: svgPath,
+      mmd: mmdPath,
     });
   } catch (err) {
     return res.status(500).json({

@@ -1,0 +1,20 @@
+flowchart TD
+ Start[Mulai] --> IdentifikasiKebutuhan[Identifikasi Kebutuhan IT]
+ IdentifikasiKebutuhan --> ProsesPengadaan[Proses Pengadaan Aset IT]
+ ProsesPengadaan --> AsetDiterima[Aset Diterima]
+ AsetDiterima --> KategorisasiRegistrasi[Kategorisasi & Registrasi Aset]
+ KategorisasiRegistrasi --> DistribusiPenyimpanan{Distribusi atau Penyimpanan?}
+ DistribusiPenyimpanan -- Distribusi ke Pengguna --> AsetDigunakan[Aset Digunakan]
+ DistribusiPenyimpanan -- Simpan di Inventori --> PenyimpananBuffer[Penyimpanan Buffer Stock]
+ PenyimpananBuffer --> AuditBerkala[Audit Berkala Stok Opname]
+ AuditBerkala --> AsetDigunakan
+ AsetDigunakan --> HitungDepresiasi[Penghitungan Depresiasi Aset]
+ HitungDepresiasi --> EvaluasiKondisi[Evaluasi Kondisi Aset]
+ EvaluasiKondisi --> KriteriaDekomisi{Kriteria Dekomisi Terpenuhi?}
+ KriteriaDekomisi -- Tidak --> AsetDigunakan
+ KriteriaDekomisi -- Ya --> LakukanDekomisi[Lakukan Dekomisi Aset]
+ LakukanDekomisi --> TipeAset{Aset Hardware Storage?}
+ TipeAset -- Ya --> PenghapusanData[Prosedur Penghapusan Data]
+ TipeAset -- Tidak --> Pemusnahan[Pemusnahan Penghapusan Aset]
+ PenghapusanData --> Pemusnahan
+ Pemusnahan --> End[Selesai]

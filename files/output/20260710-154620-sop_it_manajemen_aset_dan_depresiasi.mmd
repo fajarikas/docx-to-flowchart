@@ -1,0 +1,27 @@
+flowchart TD
+ A[Mulai] --> B[Identifikasi Kebutuhan Aset IT]
+ B --> C[Proses Pengadaan Aset IT]
+ C --> D[Aset IT Baru Dibeli]
+ D --> E[Tagging & Registrasi ITAM]
+ E --> F{Jenis Aset}
+ F -- Hardware Cadangan --> G[Penyimpanan IT Inventory Room]
+ F -- Untuk Pengguna Langsung --> H[Distribusi ke Pengguna Akhir]
+ G --> H
+ H --> I[Aset Digunakan]
+ I --> J[Depresiasi Aset Tahunan Bulanan]
+ J --> K[Aset Digunakan]
+ K --> L[Stock Opname Berkala tiap 6 Bulan]
+ L --> M{Data Fisik vs Sistem Sesuai}
+ M -- Tidak --> N[Rekonsiliasi Data Aset]
+ N --> K
+ M -- Ya --> K
+ K --> O{Mencapai Tahun ke-5 Buku Nilai Rp0}
+ O -- Tidak --> K
+ O -- Ya --> P{Kriteria Dekomisi Terpenuhi}
+ P -- Tidak --> Q[Aset Tetap Digunakan]
+ Q --> L
+ P -- Ya --> R{Aset Hardware Storage}
+ R -- Ya --> S[Prosedur Penghapusan Data Permanen]
+ S --> T[Pemusnahan Penghapusan Aset]
+ R -- Tidak --> T
+ T --> U[Selesai]

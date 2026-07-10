@@ -1,0 +1,20 @@
+flowchart TD
+ A[Mulai] --> B[Pengadaan Aset IT]
+ B --> C[Aset Baru Diterima]
+ C --> D[Tagging & Registrasi ITAM]
+ D --> E{Aset Cadangan?}
+ E -- Ya --> F[Simpan di IT Inventory]
+ F --> G[Stock Opname Berkala]
+ E -- Tidak --> H[Distribusi ke Pengguna]
+ H --> I[Aset Digunakan]
+ G --> J[Rekonsiliasi Data]
+ I --> J
+ J --> K[Monitor Kondisi Aset]
+ K --> L[Hitung Depresiasi]
+ L --> M{Masa Manfaat Aset Habis?}
+ M -- Ya --> N{Kriteria Decommissioning Terpenuhi?}
+ N -- Ya --> O[Hapus Data Permanen]
+ O --> P[Musnahkan/Jual Aset]
+ P --> Q[Selesai]
+ M -- Tidak --> I
+ N -- Tidak --> I

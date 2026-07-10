@@ -1,0 +1,19 @@
+flowchart TD
+ A[Mulai] --> B[Pengadaan Aset IT]
+ B --> C[Kategorisasi & Registrasi Aset]
+ C --> D[Pencatatan ke Sistem ITAM]
+ D --> E{Distribusi ke Pengguna atau Penyimpanan Cadangan?}
+ E -- Distribusi --> F[Manajemen Aset Aktif]
+ E -- Cadangan --> G[Penyimpanan Fisik di IT Room]
+ G --> H[Audit Berkala & Stock Opname]
+ F --> H
+ H --> I[Proses Depresiasi Aset]
+ I --> J{Masa Manfaat 5 Tahun Selesai?}
+ J -- TIDAK --> F
+ J -- YA --> K{Aset Memenuhi Kriteria Dekomisi?}
+ K -- TIDAK --> L[Lanjut Pakai Aset]
+ L --> F
+ K -- YA --> M[Prosedur Penghapusan Data]
+ M --> N[Penghentian Aset]
+ N --> O[Pemusnahan atau Penghapusan Aset]
+ O --> P[Selesai]

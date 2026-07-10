@@ -1,0 +1,19 @@
+flowchart TD
+ A[START] --> B[Pengadaan Aset IT]
+ B --> C[Aset Baru Dibeli]
+ C --> D[Kategorisasi & Registrasi]
+ D --> E[Pencatatan ke Sistem ITAM]
+ E --> F{Distribusi ke Pengguna?}
+ F -- Ya --> G[Aset Digunakan]
+ F -- Tidak --> H[Penyimpanan Aset Cadangan]
+ G --> I[Pemeliharaan & Penggunaan Aset]
+ H --> I
+ I --> J[Audit & Rekonsiliasi ITAM]
+ J --> K[Perhitungan Depresiasi]
+ K --> L{Aset Mencapai Tahun ke-5?}
+ L -- Ya --> M{Memenuhi Kriteria Pemusnahan?}
+ L -- Tidak --> I
+ M -- Ya --> N[Prosedur Penghapusan Data]
+ M -- Tidak --> I
+ N --> O[Pemusnahan atau Penjualan Aset]
+ O --> P[END]
