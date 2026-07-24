@@ -638,8 +638,10 @@ async function handleGenerate() {
   setStep(1);
 
   try {
+    const diagramType = $('select-diagram-type').value || 'flowchart';
     const formData = new FormData();
     formData.append('file', selectedFile);
+    formData.append('diagramType', diagramType);
 
     const response = await fetch('/api/upload', { method: 'POST', body: formData });
 
@@ -667,11 +669,18 @@ async function handleGenerate() {
       const mmdRes = await fetch(data.mmdUrl);
       if (mmdRes.ok) {
         const mmdText = await mmdRes.text();
-        drawioXml = convertToDrawio(mmdText);
-        const blob = new Blob([drawioXml], { type: 'application/xml' });
-        drawioUrl = URL.createObjectURL(blob);
+        const isFlowchart = /^(flowchart|graph)/i.test(mmdText.trim());
 
-        compactSvgText = generateCompactSvg(mmdText);
+        if (isFlowchart) {
+          drawioXml = convertToDrawio(mmdText);
+          const blob = new Blob([drawioXml], { type: 'application/xml' });
+          drawioUrl = URL.createObjectURL(blob);
+
+          compactSvgText = generateCompactSvg(mmdText);
+        } else {
+          const svgRes = await fetch(data.svgUrl);
+          if (svgRes.ok) compactSvgText = await svgRes.text();
+        }
       }
     }
 
@@ -744,61 +753,228 @@ function handleReset() {
   showView('upload');
 }
 
+let currentTab = 'file';
+
+function switchTab(tab) {
+  currentTab = tab;
+  const fileBtn = $('tab-file-btn');
+  const textBtn = $('tab-text-btn');
+  const fileContent = $('tab-file-content');
+  const textContent = $('tab-text-content');
+  const btn = $('btn-generate');
+
+  if (tab === 'file') {
+    fileBtn.className = 'flex-1 py-3 px-4 font-bold text-sm text-orange-500 border-b-2 border-orange-500 flex items-center justify-center space-x-2 transition-colors';
+    textBtn.className = 'flex-1 py-3 px-4 font-semibold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-600 flex items-center justify-center space-x-2 transition-colors';
+    fileContent.classList.remove('hidden');
+    textContent.classList.add('hidden');
+    
+    if (selectedFile) {
+      btn.disabled = false;
+      btn.className = 'w-full mt-6 py-3 px-6 text-white font-bold rounded-xl shadow-lg transition-all duration-200 text-center bg-orange-500 hover:bg-orange-600 shadow-orange-200 cursor-pointer';
+    } else {
+      btn.disabled = true;
+      btn.className = 'w-full mt-6 py-3 px-6 font-bold rounded-xl shadow-lg transition-all duration-200 text-center bg-slate-200 text-slate-400 cursor-not-allowed shadow-none';
+    }
+  } else {
+    textBtn.className = 'flex-1 py-3 px-4 font-bold text-sm text-orange-500 border-b-2 border-orange-500 flex items-center justify-center space-x-2 transition-colors';
+    fileBtn.className = 'flex-1 py-3 px-4 font-semibold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-600 flex items-center justify-center space-x-2 transition-colors';
+    textContent.classList.remove('hidden');
+    fileContent.classList.add('hidden');
+
+    const txt = $('raw-text-area').value.trim();
+    if (txt) {
+      btn.disabled = false;
+      btn.className = 'w-full mt-6 py-3 px-6 text-white font-bold rounded-xl shadow-lg transition-all duration-200 text-center bg-orange-500 hover:bg-orange-600 shadow-orange-200 cursor-pointer';
+    } else {
+      btn.disabled = true;
+      btn.className = 'w-full mt-6 py-3 px-6 font-bold rounded-xl shadow-lg transition-all duration-200 text-center bg-slate-200 text-slate-400 cursor-not-allowed shadow-none';
+    }
+  }
+}
+
+async function handleGenerateFromText() {
+  const text = $('raw-text-area').value.trim();
+  if (!text) return;
+
+  showView('loading');
+  setStep(1);
+
+  try {
+    const diagramType = $('select-diagram-type').value || 'flowchart';
+    const response = await fetch('/api/generate-from-text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, diagramType })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || 'Gagal menyusun flowchart dari teks.');
+    }
+
+    setStep(2);
+    const data = await response.json();
+
+    if (data.status !== 'success') {
+      throw new Error(data.error || 'Penyusunan flowchart gagal di backend.');
+    }
+
+    setStep(3);
+
+    let drawioXml = '', drawioUrl = '#';
+    let compactSvgText = '';
+    const baseName = `diagram_${diagramType}`;
+    const drawioFilename = `${baseName}.drawio`;
+
+    if (data.mmdUrl) {
+      const mmdRes = await fetch(data.mmdUrl);
+      if (mmdRes.ok) {
+        const mmdText = await mmdRes.text();
+        const isFlowchart = /^(flowchart|graph)/i.test(mmdText.trim());
+
+        if (isFlowchart) {
+          drawioXml = convertToDrawio(mmdText);
+          const blob = new Blob([drawioXml], { type: 'application/xml' });
+          drawioUrl = URL.createObjectURL(blob);
+
+          compactSvgText = generateCompactSvg(mmdText);
+        } else {
+          const svgRes = await fetch(data.svgUrl);
+          if (svgRes.ok) compactSvgText = await svgRes.text();
+        }
+      }
+    }
+
+    if (!compactSvgText) {
+      const svgRes = await fetch(data.svgUrl);
+      if (svgRes.ok) compactSvgText = await svgRes.text();
+    }
+
+    let editableSvgUrl = data.svgUrl;
+    let svgFilename = `${baseName}.svg`;
+
+    if (drawioXml && compactSvgText) {
+      const escapedXml = escapeXml(drawioXml);
+      const modified = compactSvgText.replace(/(<svg[^>]*)/i, `$1 content="${escapedXml}"`);
+      const svgBlob = new Blob([modified], { type: 'image/svg+xml' });
+      editableSvgUrl = URL.createObjectURL(svgBlob);
+      svgFilename = `${baseName}.drawio.svg`;
+    }
+
+    $('svg-container').innerHTML = compactSvgText;
+    const dlSvg = $('btn-dl-svg');
+    dlSvg.href = editableSvgUrl;
+    dlSvg.download = svgFilename;
+
+    const dlPng = $('btn-dl-png');
+    dlPng.href = data.pngUrl;
+    dlPng.download = `${baseName}.png`;
+
+    const dlDrawio = $('btn-dl-drawio');
+    if (drawioUrl !== '#') {
+      dlDrawio.href = drawioUrl;
+      dlDrawio.download = drawioFilename;
+      dlDrawio.classList.remove('hidden');
+    } else {
+      dlDrawio.classList.add('hidden');
+    }
+
+    zoomScale = 1;
+    panOffset = { x: 0, y: 0 };
+    applyTransform();
+
+    showView('result');
+  } catch (err) {
+    console.error(err);
+    showError(err.message || 'Terjadi kesalahan internal saat memproses teks.');
+  }
+}
+
 // =====================================================================
 // Event listeners
 // =====================================================================
 document.addEventListener('DOMContentLoaded', () => {
   showView('upload');
 
+  // Tabs
+  $('tab-file-btn').addEventListener('click', e => { e.preventDefault(); switchTab('file'); });
+  $('tab-text-btn').addEventListener('click', e => { e.preventDefault(); switchTab('text'); });
+
+  const rawTextArea = $('raw-text-area');
+  if (rawTextArea) {
+    rawTextArea.addEventListener('input', () => {
+      if (currentTab === 'text') switchTab('text');
+    });
+  }
+
   // File input
-  $('file-input').addEventListener('change', e => {
-    if (e.target.files && e.target.files.length > 0) selectFile(e.target.files[0]);
-  });
+  const fileInput = $('file-input');
+  if (fileInput) {
+    fileInput.addEventListener('click', e => e.stopPropagation());
+    fileInput.addEventListener('change', e => {
+      if (e.target.files && e.target.files.length > 0) selectFile(e.target.files[0]);
+    });
+  }
 
   // Remove file
-  $('btn-remove-file').addEventListener('click', e => { e.stopPropagation(); removeFile(); });
+  const removeBtn = $('btn-remove-file');
+  if (removeBtn) {
+    removeBtn.addEventListener('click', e => { e.stopPropagation(); removeFile(); });
+  }
 
   // Generate
-  $('btn-generate').addEventListener('click', handleGenerate);
+  const genBtn = $('btn-generate');
+  if (genBtn) {
+    genBtn.addEventListener('click', () => {
+      if (currentTab === 'file') handleGenerate();
+      else handleGenerateFromText();
+    });
+  }
 
   // Drag and drop
   const dropZone = $('drop-zone');
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover-active'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover-active'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover-active');
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) selectFile(e.dataTransfer.files[0]);
-  });
+  if (dropZone) {
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover-active'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover-active'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover-active');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) selectFile(e.dataTransfer.files[0]);
+    });
+  }
 
   // Zoom buttons
-  $('btn-zoom-in').addEventListener('click', zoomIn);
-  $('btn-zoom-out').addEventListener('click', zoomOut);
-  $('btn-zoom-reset').addEventListener('click', zoomReset);
+  if ($('btn-zoom-in')) $('btn-zoom-in').addEventListener('click', zoomIn);
+  if ($('btn-zoom-out')) $('btn-zoom-out').addEventListener('click', zoomOut);
+  if ($('btn-zoom-reset')) $('btn-zoom-reset').addEventListener('click', zoomReset);
 
   // Pan (mouse)
   const viewerBody = $('viewer-body');
-  viewerBody.addEventListener('mousedown', e => {
-    if (e.button !== 0) return;
-    isDragging = true;
-    dragStart = { x: e.clientX - panOffset.x, y: e.clientY - panOffset.y };
-    viewerBody.classList.add('cursor-grabbing');
-  });
-  viewerBody.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    panOffset = { x: e.clientX - dragStart.x, y: e.clientY - dragStart.y };
-    applyTransform();
-  });
-  viewerBody.addEventListener('mouseup', () => { isDragging = false; viewerBody.classList.remove('cursor-grabbing'); });
-  viewerBody.addEventListener('mouseleave', () => { isDragging = false; viewerBody.classList.remove('cursor-grabbing'); });
+  if (viewerBody) {
+    viewerBody.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      dragStart = { x: e.clientX - panOffset.x, y: e.clientY - panOffset.y };
+      viewerBody.classList.add('cursor-grabbing');
+    });
+    viewerBody.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panOffset = { x: e.clientX - dragStart.x, y: e.clientY - dragStart.y };
+      applyTransform();
+    });
+    viewerBody.addEventListener('mouseup', () => { isDragging = false; viewerBody.classList.remove('cursor-grabbing'); });
+    viewerBody.addEventListener('mouseleave', () => { isDragging = false; viewerBody.classList.remove('cursor-grabbing'); });
 
-  // Scroll to zoom
-  viewerBody.addEventListener('wheel', e => {
-    e.preventDefault();
-    if (e.deltaY < 0) zoomIn(); else zoomOut();
-  }, { passive: false });
+    // Scroll to zoom
+    viewerBody.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn(); else zoomOut();
+    }, { passive: false });
+  }
 
   // Reset buttons
-  $('btn-reset').addEventListener('click', handleReset);
-  $('btn-try-again').addEventListener('click', handleReset);
+  if ($('btn-reset')) $('btn-reset').addEventListener('click', handleReset);
+  if ($('btn-try-again')) $('btn-try-again').addEventListener('click', handleReset);
 });

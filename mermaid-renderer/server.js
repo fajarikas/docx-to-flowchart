@@ -263,21 +263,33 @@ app.post("/render", (req, res) => {
     fs.mkdirSync("/data/output", { recursive: true });
     fs.writeFileSync(mmdPath, mermaid);
 
-    const { svg, width, height } = generateCompactSvg(mermaid);
-    fs.writeFileSync(svgPath, svg);
+    const isFlowchart = /^(flowchart|graph)/i.test(mermaid.trim());
 
-    const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body { margin: 0; padding: 0; background: #ffffff; }</style></head><body>${svg}</body></html>`;
-    fs.writeFileSync(htmlPath, htmlContent);
+    if (isFlowchart) {
+      const { svg, width, height } = generateCompactSvg(mermaid);
+      fs.writeFileSync(svgPath, svg);
 
-    execSync(
-      `/usr/bin/chromium-browser --headless --no-sandbox --disable-gpu --hide-scrollbars --window-size=${width},${height} --screenshot=${pngPath} ${htmlPath}`,
-      {
-        timeout: 30000,
-        stdio: "pipe",
+      const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body { margin: 0; padding: 0; background: #ffffff; }</style></head><body>${svg}</body></html>`;
+      fs.writeFileSync(htmlPath, htmlContent);
+
+      execSync(
+        `/usr/bin/chromium-browser --headless --no-sandbox --disable-gpu --hide-scrollbars --window-size=${width},${height} --screenshot=${pngPath} ${htmlPath}`,
+        {
+          timeout: 30000,
+          stdio: "pipe",
+        }
+      );
+
+      if (fs.existsSync(htmlPath)) fs.unlinkSync(htmlPath);
+    } else {
+      const puppeteerConfig = "/tmp/puppeteer-config.json";
+      if (!fs.existsSync(puppeteerConfig)) {
+        fs.writeFileSync(puppeteerConfig, JSON.stringify({ args: ["--no-sandbox", "--disable-setuid-sandbox"] }));
       }
-    );
 
-    if (fs.existsSync(htmlPath)) fs.unlinkSync(htmlPath);
+      execSync(`mmdc -i ${mmdPath} -o ${svgPath} -p ${puppeteerConfig} -b transparent`, { timeout: 30000 });
+      execSync(`mmdc -i ${mmdPath} -o ${pngPath} -p ${puppeteerConfig} -b white`, { timeout: 30000 });
+    }
 
     return res.json({
       status: "success",

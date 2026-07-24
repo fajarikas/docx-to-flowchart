@@ -165,40 +165,83 @@
     <!-- ============ VIEW 1: UPLOAD ============ -->
     <section id="view-upload" class="bg-white rounded-2xl border border-slate-100 shadow-xl p-8 flex flex-col items-center view-section">
 
-      <!-- Drop zone -->
-      <div id="drop-zone"
-        class="w-full border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center cursor-pointer transition-all duration-300 hover:border-orange-400 group"
-        onclick="document.getElementById('file-input').click()"
-      >
-        <div class="flex flex-col items-center text-center">
-          <div class="p-4 bg-orange-50 rounded-full text-orange-500 group-hover:scale-110 transition-transform duration-300 mb-4">
-            <!-- UploadCloud icon -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-            </svg>
+      <!-- Tabs Navigation -->
+      <div class="w-full flex border-b border-slate-100 mb-6">
+        <button id="tab-file-btn" type="button" class="flex-1 py-3 px-4 font-bold text-sm text-orange-500 border-b-2 border-orange-500 flex items-center justify-center space-x-2 transition-colors cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <span>Unggah File (.docx)</span>
+        </button>
+        <button id="tab-text-btn" type="button" class="flex-1 py-3 px-4 font-semibold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-600 flex items-center justify-center space-x-2 transition-colors cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          <span>Input Teks Langsung</span>
+        </button>
+      </div>
+
+      <!-- Hidden File Input -->
+      <input id="file-input" type="file" accept=".docx" class="hidden" />
+
+      <!-- Tab 1: File upload -->
+      <div id="tab-file-content" class="w-full flex flex-col items-center">
+        <!-- Drop zone -->
+        <div id="drop-zone"
+          class="w-full border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center cursor-pointer transition-all duration-300 hover:border-orange-400 group"
+        >
+          <div class="flex flex-col items-center text-center">
+            <div class="p-4 bg-orange-50 rounded-full text-orange-500 group-hover:scale-110 transition-transform duration-300 mb-4">
+              <!-- UploadCloud icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">Drag &amp; Drop your document here</h3>
+            <p class="text-sm text-slate-400 mb-4">Supports Microsoft Word <span class="font-semibold">.docx</span> files</p>
+            <span class="px-5 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-500 font-bold text-sm transition-colors duration-200">Browse Files</span>
           </div>
-          <h3 class="text-lg font-bold text-slate-800 mb-1">Drag &amp; Drop your document here</h3>
-          <p class="text-sm text-slate-400 mb-4">Supports only Microsoft Word <span class="font-semibold">.docx</span> files</p>
-          <span class="px-5 py-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-500 font-bold text-sm transition-colors duration-200">Browse Files</span>
-          <input id="file-input" type="file" accept=".docx" class="hidden" />
+        </div>
+
+        <!-- Selected file display -->
+        <div id="file-info" class="hidden w-full mt-6 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center space-x-3 min-w-0">
+            <!-- FileText icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <span id="file-name" class="text-sm font-semibold text-slate-700 truncate"></span>
+          </div>
+          <button id="btn-remove-file" type="button" title="Remove file" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-200">
+            <!-- X icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- Selected file display -->
-      <div id="file-info" class="hidden w-full mt-6 bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center space-x-3 min-w-0">
-          <!-- FileText icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      <!-- Tab 2: Raw Text Input -->
+      <div id="tab-text-content" class="hidden w-full flex flex-col">
+        <label for="raw-text-area" class="text-sm font-bold text-slate-700 mb-2">Ketik atau tempel teks alur / prosedur / SOP:</label>
+        <textarea id="raw-text-area" rows="6" placeholder="Contoh:&#10;1. Developer melakukan push kode atau Pull Request.&#10;2. CI CD Pipeline memicu pemindaian otomatis.&#10;3. Jika ada celah Critical/High, gagalkan build. Jika tidak ada celah, loloskan dan merge." class="w-full p-4 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none transition-all"></textarea>
+      </div>
+
+      <!-- Diagram Type Selector -->
+      <div class="w-full mt-6 bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
+        <label for="select-diagram-type" class="text-sm font-bold text-slate-700 flex items-center space-x-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
           </svg>
-          <span id="file-name" class="text-sm font-semibold text-slate-700 truncate"></span>
-        </div>
-        <button id="btn-remove-file" title="Remove file" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors duration-200">
-          <!-- X icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
+          <span>Pilih Format Diagram:</span>
+        </label>
+        <select id="select-diagram-type" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-700 focus:ring-2 focus:ring-orange-400 focus:outline-none cursor-pointer shadow-sm">
+          <option value="flowchart" selected>🔄 Flowchart (Alur Prosedur &amp; SOP)</option>
+          <option value="erd">🗄️ ERD (Database Entity Relationship)</option>
+          <option value="sequence">⚡ Sequence Diagram (Alur Interaksi System)</option>
+          <option value="class">🏛️ Class / Architecture Diagram (Struktur Komponen)</option>
+          <option value="mindmap">🧠 Mind Map (Peta Konsep &amp; Hierarki Ide)</option>
+        </select>
       </div>
 
       <!-- Generate button -->
@@ -206,7 +249,7 @@
         disabled
         class="w-full mt-6 py-3 px-6 text-white font-bold rounded-xl shadow-lg transition-all duration-200 text-center bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
       >
-        Generate Flowchart
+        Generate Diagram
       </button>
     </section>
 
